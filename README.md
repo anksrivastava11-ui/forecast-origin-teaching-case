@@ -1,4 +1,4 @@
-# Delhi Electricity Demand Forecasting
+# Forecast-Origin Teaching Case: Delhi Electricity Demand Forecasting
 
 One-year-ahead, daily-resolution forecasting of Delhi's unrestricted electricity
 demand — the demand that would exist before supply-side load shedding, which is
@@ -13,6 +13,79 @@ knowable on the day the forecast is issued.** A planner contracting capacity for
 next year does not know next year's demand, and does not know next year's
 weather either. Anything the pipeline cannot know at that moment is
 reconstructed, projected or replaced — never taken from the future.
+
+---
+
+## Companion code for the EduAI paper
+
+This repository accompanies the paper:
+
+> Srivastava, A., & Jain, M. *Teaching Forecasting from the Forecast Origin: A
+> Framework for Production-Ready, Business-Aligned AI Education.* EduAI 2027.
+
+The paper proposes a three-layer framework for teaching production-ready
+forecasting and uses this pipeline as its worked case study. As the paper
+states, the case is a completed study. That study's code is also published at
+[anksrivastava11-ui/delhi-electricity-demand-forecasting](https://github.com/anksrivastava11-ui/delhi-electricity-demand-forecasting).
+This repository contains the same pipeline. This section maps the code to the
+paper so that educators and students can follow each teaching layer in the
+code.
+
+### The three layers in the code
+
+| Layer | What students learn to do | Where it happens in the code |
+|---|---|---|
+| **L1: Think from the forecast origin** | Fix the origin, horizon and decision before choosing a model. Classify each input as known, constructible or unknown at the origin. Split the data chronologically at the origin. | `split.py`: `last_year_train_test_split` holds out the final year (train 1 Jul 2014 – 31 Jul 2022, origin 31 Jul 2022, forecast 1 Aug 2022 – 31 Jul 2023). `run_metadata.json` records the ranges for each run. |
+| **L2: Construct future features** | Supply every input the model needs over the horizon, using only information known at the origin, and measure what each constructed input adds. | Recursive lags and rolling statistics: `pipeline._recursive_predict`, `features.resolve_recursive_features`. Weather climatology: `features.climatological_weather`. Damped-trend socio-economic projections: `data.forecast_social_variable_damped`. Annual Fourier regressors for SARIMAX: `forecasters/sarimax.py` (`_fourier_terms`). Fourier ablation: `scripts/refit_univariate_sarimax.py`. |
+| **L3: Evaluate in business terms** | Group metrics by what they measure, weight them for the decision, and interpret bias. | Nine metrics including MBE: `metrics.forecast_metrics`. Min–max normalisation (Eq. 1): `model_comparison._normalise_metric`. Taxonomy weights (Eq. 3): `model_comparison.default_metric_weights`. Composite score and rank (Eq. 2): `model_comparison.build_period_comparison`. |
+
+Sections 5–7 below describe each of these steps in full.
+
+### Where the paper's results come from
+
+- **Table 2** (test-year metrics and composite ranking): `artifacts/model_comparison_test.csv`
+  and `artifacts/model_comparison.xlsx`, written by `train`.
+- **Figure 3** (SARIMAX with and without annual Fourier terms): run
+  `scripts/refit_univariate_sarimax.py`, then `scripts/make_paper_figures.py`.
+  `fig_sarimax_ablation.png` shows the two forecasts against actual demand.
+  The monthly MAE in panel (b) comes from the same two series
+  (`forecast_sarimax.csv` and `sarimax_univariate_forecast.csv`).
+- **Figures 1 and 2** are conceptual diagrams of the framework and the
+  case-study timeline. No code generates them.
+
+Headline results reported in the paper:
+
+- SARIMAX is best on all nine metrics (RMSE 514.66 MW, MBE −17.14 MW,
+  composite 1.000) without using any weather input.
+- Removing the annual Fourier terms raises SARIMAX's RMSE from 514.66 to
+  1323.10 MW and lowers R² from 0.766 to −0.548.
+- The LSTM is sixth by RMSE but third by composite score, because its bias is
+  small. Prophet beats seasonal naïve on RMSE but ranks below it on composite
+  score, because it over-forecasts by 592.90 MW.
+
+### Using the case in class
+
+The paper proposes one assessment for each layer. The repository supports all
+three.
+
+1. **L1: availability audit.** Before running anything, students take every
+   column in the input workbooks (section 2) and mark it as known,
+   constructible or unknown on 31 July 2022. They then justify the split in
+   `split.py`.
+2. **L2: ablation report.** Students run `scripts/refit_univariate_sarimax.py`
+   to remove the Fourier regressors with everything else unchanged. They
+   then explain how and when the error changes across the forecast year.
+3. **L3: one-page recommendation.** Students rank the models twice: by a
+   single error metric, then by the composite score. They write a
+   recommendation to a named decision maker that states the chosen model, its
+   expected bias and the metric weights. To test other weightings, pass
+   `metric_weights` to `build_period_comparison`.
+
+These assessments are proposals. As the paper notes, their effect on learning
+has not yet been tested in a classroom.
+
+The raw data is not distributed with this repository. Section 1 explains where
+it comes from, and section 2 describes the workbooks the pipeline expects.
 
 ---
 
