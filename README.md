@@ -760,7 +760,6 @@ src/electricity_forecasting/
     intervals.py               conformal prediction intervals — see note below
 scripts/                       manuscript figure generation
 tests/                         test suite
-CLAUDE.md                      data provenance and design decisions in detail
 ```
 
 **A note on `intervals.py`.** `ConformalInterval` and `metrics.interval_metrics`
