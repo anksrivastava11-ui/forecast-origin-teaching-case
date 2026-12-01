@@ -712,37 +712,33 @@ magnitudes.
 
 ## 10. Manuscript figures
 
-`scripts/` holds the figure generators for the original forecasting study's
-manuscript, deliberately kept outside the pipeline. They read artifacts the pipeline has already written,
-so run the pipeline first, and they write to `artifacts/paper_figures/`.
+`scripts/` holds the figure generators for the EduAI paper's Figure 3,
+deliberately kept outside the pipeline. They read artifacts the pipeline has
+already written, so run the pipeline first, and they write to
+`artifacts/paper_figures/`.
 
 ```powershell
-python scripts/make_paper_figures.py          # EDA, ablation and comparison charts
-python scripts/make_forecast_grid_figure.py   # all nine forecasts as one panel grid
-python scripts/make_shap_grid_figure.py       # 2x2 SHAP beeswarm grid
 python scripts/refit_univariate_sarimax.py    # SARIMAX-without-exogenous ablation series
+python scripts/make_paper_figures.py          # includes fig_sarimax_ablation.png
 ```
 
 `refit_univariate_sarimax.py` refits SARIMAX with the Fourier regressors removed
-and everything else identical, exporting its test-year series so the two
-variants can be plotted together — an ablation that isolates what the annual
-harmonic representation contributes. Run it before
+and everything else identical, exporting its test-year series to
+`artifacts/sarimax_univariate_forecast.csv` so the two variants can be compared.
+This ablation isolates what the annual Fourier terms contribute. Run it before
 `make_paper_figures.py`, which reads its output.
 
-`make_shap_grid_figure.py` refits the four feature-consuming models to recompute
-SHAP values (several minutes, mostly the LSTM) and caches them to
-`artifacts/shap_grid_cache.pkl`, so re-running to adjust layout is instant.
-Delete the cache to force a genuine refit.
+**Figure 3** (SARIMAX with and without annual Fourier terms, 1 August 2022 to
+31 July 2023):
 
-**Figures in the EduAI paper.** Of the figures in the EduAI paper, only
-Figure 3 (SARIMAX with and without annual Fourier terms) comes from this code.
-To reproduce it, run `refit_univariate_sarimax.py` and then
-`make_paper_figures.py`. Panel (a) shows the same comparison as
-`fig_sarimax_ablation.png`. No script draws panel (b), the monthly mean
-absolute error of each variant. It is computed from the same two series,
-`forecast_sarimax.csv` and `sarimax_univariate_forecast.csv`. Figures 1 and 2
-are diagrams. The other charts these scripts produce are not used in the EduAI
-paper.
+- Panel (a), actual demand with both SARIMAX forecasts, corresponds to
+  `fig_sarimax_ablation.png`.
+- Panel (b), the monthly mean absolute error of each variant, is computed from
+  the same two series: `forecast_sarimax.csv` and
+  `sarimax_univariate_forecast.csv`.
+
+**Figures 1 and 2** are diagrams of the teaching framework and the case-study
+timeline. No code generates them.
 
 ---
 
