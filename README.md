@@ -712,8 +712,8 @@ magnitudes.
 
 ## 10. Manuscript figures
 
-`scripts/` holds the figure generators for the accompanying paper, deliberately
-kept outside the pipeline. They read artifacts the pipeline has already written,
+`scripts/` holds the figure generators for the original forecasting study's
+manuscript, deliberately kept outside the pipeline. They read artifacts the pipeline has already written,
 so run the pipeline first, and they write to `artifacts/paper_figures/`.
 
 ```powershell
@@ -733,6 +733,16 @@ harmonic representation contributes. Run it before
 SHAP values (several minutes, mostly the LSTM) and caches them to
 `artifacts/shap_grid_cache.pkl`, so re-running to adjust layout is instant.
 Delete the cache to force a genuine refit.
+
+**Figures in the EduAI paper.** Of the figures in the EduAI paper, only
+Figure 3 (SARIMAX with and without annual Fourier terms) comes from this code.
+To reproduce it, run `refit_univariate_sarimax.py` and then
+`make_paper_figures.py`. Panel (a) shows the same comparison as
+`fig_sarimax_ablation.png`. No script draws panel (b), the monthly mean
+absolute error of each variant. It is computed from the same two series,
+`forecast_sarimax.csv` and `sarimax_univariate_forecast.csv`. Figures 1 and 2
+are diagrams. The other charts these scripts produce are not used in the EduAI
+paper.
 
 ---
 
